@@ -1,0 +1,412 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PickupMeals menu</title>
+<meta name="claude:search" content="A mobile-friendly customer page for PickupMeals in Onitsha. Shows partner vendors with their menus, prices and opening hours, plus delivery areas and fees, all on one screen. Looks like a food menu board.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column. Status bar, delivery fee strip, then vendor cards with the full menu always visible. */
+:root {
+  /* Brand colors sampled from the PickupMeals logo: yellow #FDDF59, red #FD302F, plus white. */
+  --brand-yellow: #FDDF59;
+  --brand-red: #FD302F;
+  --bg: #FDDF59;
+  --surface: #FFFFFF;
+  --fg: #2a1a14;
+  --muted: #5a4a40;
+  --line: #EBD04A;
+  --accent: #FD302F;
+  --accent-fg: #FFFFFF;
+  --mark: #2a1a14;
+  --mark-fg: #FFFFFF;
+  --open: #2a1a14;
+  --open-bg: #FFFFFF;
+  --closed: #5a4a40;
+  --closed-bg: rgba(42,26,20,0.12);
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Dark mode is switched off so the page always shows the exact logo colors. */
+@media not all {
+  :root:not([data-theme="light"]) {
+    --bg: #17100d; --surface: #221915; --fg: #f6ece0; --muted: #bda99a; --line: #3a2d26;
+    --accent: #ff6a5c; --accent-fg: #2a0a06; --mark: #f5b700; --mark-fg: #2a1d00;
+    --open: #6fdc9a; --open-bg: #1d3a2b; --closed: #cdb8a8; --closed-bg: #3a2d26;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark-off"] {
+  --bg: #17100d; --surface: #221915; --fg: #f6ece0; --muted: #bda99a; --line: #3a2d26;
+  --accent: #ff6a5c; --accent-fg: #2a0a06; --mark: #f5b700; --mark-fg: #2a1d00;
+  --open: #6fdc9a; --open-bg: #1d3a2b; --closed: #cdb8a8; --closed-bg: #3a2d26;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45;
+  padding-block: 16px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.sample { background: var(--mark); color: var(--mark-fg); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+header { display: grid; gap: 6px; }
+h1 { font-size: clamp(2rem, 8vw, 2.75rem); font-weight: 800; line-height: 1.05; }
+.sub { color: var(--muted); margin: 0; }
+.status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; font-size: 14px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill.open { color: var(--open); background: var(--open-bg); }
+.pill.open::before { background: var(--accent); }
+.pill.closed { color: var(--closed); background: var(--closed-bg); }
+.pill.tbc { color: var(--muted); background: var(--line); }
+.pill.age { background: var(--mark); color: var(--mark-fg); }
+.pill.age::before { display: none; }
+.v-title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
+h2 { font-size: 1.15rem; font-weight: 800; }
+.areas { display: grid; gap: 10px; }
+.area-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.area { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.area b { display: block; font-weight: 700; }
+.area { border-top: 4px solid var(--accent); }
+.area span { color: var(--fg); font-weight: 800; font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: 14px; margin: 0; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip { font: inherit; font-size: 14px; font-weight: 500; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; text-decoration: none; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--fg); color: #FFFFFF; border-color: var(--fg); }
+.chip:focus-visible, .toggle:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.vendors { display: grid; gap: 14px; }
+.vendor { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; scroll-margin-top: 12px; }
+.v-head { padding: 14px 14px 10px; display: grid; gap: 4px; border-bottom: 1px solid var(--line); }
+.v-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+h3 { font-size: 1.3rem; font-weight: 800; }
+.v-meta { color: var(--muted); font-size: 14px; margin: 0; }
+.menu { list-style: none; margin: 0; padding: 4px 14px 8px; }
+.menu li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.menu li:last-child { border-bottom: 0; }
+.menu li.grp { display: block; border: 0; padding: 16px 0 2px; font-family: var(--font-display); font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg); border-left: 4px solid var(--accent); padding-left: 8px; }
+.item { min-width: 0; }
+.item b { font-weight: 500; }
+.age-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--mark); color: var(--mark-fg); font-size: 11px; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
+.item small { display: block; color: var(--muted); font-size: 13px; }
+.price { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wa { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-fg); font-weight: 800; font-size: 18px; text-decoration: none; border-radius: 10px; padding: 12px 20px; }
+.wa:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+.order { display: grid; gap: 6px; justify-items: start; margin-top: 8px; }
+.order small { color: var(--muted); font-size: 13px; }
+.wa-card { display: block; text-align: center; padding: 14px; background: var(--accent); color: var(--accent-fg); font-size: 18px; font-weight: 800; text-decoration: none; }
+.wa-card:hover { filter: brightness(0.95); }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { width: 84px; height: auto; border-radius: 12px; flex: none; }
+.wa-card:focus-visible { outline: 3px solid var(--mark); outline-offset: -3px; }
+.empty { text-align: center; color: var(--muted); padding: 24px 0; }
+footer { color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .chip { transition: background 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand"><img src="logo.webp" alt="PickupMeals logo" width="84" height="69"><h1>PickupMeals</h1></div>
+    <p class="sub">Pickup and delivery across Onitsha, ordered on WhatsApp.</p>
+    <div class="order"><a class="wa" id="wa-main" target="_blank" rel="noopener">Order on WhatsApp</a><small>WhatsApp number: +234 906 353 2738</small></div>
+    <div class="status" id="status"></div>
+  </header>
+
+  <section class="areas" aria-labelledby="areas-h">
+    <h2 id="areas-h">Delivery areas and fees</h2>
+    <div class="area-grid" id="areas"></div>
+    <p class="note">Fees shown are starting prices. Your final fee depends on your exact location and your order, and we confirm it on WhatsApp. Other parts of Onitsha: ask us for your fee.</p>
+  </section>
+
+  <section class="vendors-section" aria-labelledby="vendors-h" style="display:grid;gap:12px">
+    <h2 id="vendors-h">Vendors and menus</h2>
+    <div class="filters" id="filters"></div>
+    <div class="vendors" id="vendors"></div>
+  </section>
+
+  <footer>Prices in naira (₦). Opening times shown in Onitsha time (WAT).</footer>
+</div>
+
+<script>
+(function () {
+  // Edit this block to change what customers see.
+  var DAYS = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 0 };
+  var AREAS = [
+    { name: "3-3", fee: 3500 },
+    { name: "GRA", fee: 3500 },
+    { name: "Akpaka", fee: 4000 },
+    { name: "Nsugbe", fee: 4000 },
+    { name: "Odoakpu", fee: 4000 },
+    { name: "Fegge", fee: 4500 },
+    { name: "Omagba", fee: 4500 },
+    { name: "Nkwelle", fee: 5000 },
+    { name: "Nkpor", fee: 5000 },
+    { name: "Awada", fee: 5500 }
+  ];
+  var ALL = [0,1,2,3,4,5,6];
+  var MON_SAT = [1,2,3,4,5,6];
+  var VENDORS = [
+    { id: "crunchies", name: "Crunchies", about: "Rice, local meals, chicken, cakes and snacks", open: "08:00", close: "20:00", days: ALL,
+      menu: [
+        { n: "Meaty rice", p: 5000 },
+        { n: "Ofada rice, wrapped", p: 6000 },
+        { n: "Yamarita", d: "3 slices of yam, egg, deep fried", p: 4200 },
+        { n: "Moi moi", p: 1500 },
+        { n: "Yam porridge", p: 3700 },
+        { n: "Crunchy chicken", p: 4500 },
+        { n: "Sliced bread", p: 1500 },
+        { n: "Local jollof rice", p: 4000 },
+        { n: "Fried rice", p: 5500 },
+        { n: "Fish delight", p: 3500 },
+        { n: "Spaghetti", p: 3500 },
+        { n: "Vegetable salad", p: 2500 },
+        { n: "Farm Feast yoghurt", p: 5000 },
+        { n: "Beef kebab", p: 5500 },
+        { n: "Peppered chicken", p: 5500 },
+        { n: "Turkey", p: 9000 },
+        { n: "Vegetable soup and semo", p: 4500 },
+        { n: "Meat pie", p: 1500 },
+        { n: "Party jollof rice", p: 4000 },
+        { n: "Yam and egg sauce", p: 4500 },
+        { n: "Red velvet cake slice", p: 5500 },
+        { n: "Burger", p: 3500 },
+        { n: "Supreme ice cream, 900ml", p: 7000 },
+        { n: "CFC, half litre", p: 4000 },
+        { n: "VF Greek yoghurt", p: 2700 },
+        { n: "Supreme ice cream, 450ml", p: 5000 },
+        { n: "CFC ice cream, 1 litre", p: 7000 }
+      ] },
+    { id: "boogaloo", name: "Boogaloo Resto Bar", about: "Pizza, rice dishes, soups, grills and cocktails", open: "09:00", close: "23:00", days: ALL,
+      menu: [
+        { g: "Pizza", n: "Chicken and beef pizza", p: 16000 },
+        { g: "Pizza", n: "Chicken pizza", p: 14500 },
+        { g: "Pizza", n: "Beef pizza", p: 13500 },
+        { g: "Pizza", n: "Seafood pizza", p: 19000 },
+        { g: "Rice and pasta", n: "Fried rice and chicken", p: 13500 },
+        { g: "Rice and pasta", n: "Jollof rice with turkey", p: 13500 },
+        { g: "Rice and pasta", n: "Seafood pasta", p: 13000 },
+        { g: "Rice and pasta", n: "Chinese special rice", p: 12000 },
+        { g: "Rice and pasta", n: "Beef rice", p: 8500 },
+        { g: "Rice and pasta", n: "Boogaloo special rice", p: 17000 },
+        { g: "Rice and pasta", n: "Seafood rice", p: 19000 },
+        { g: "Rice and pasta", n: "Jollof pasta", p: 10500 },
+        { g: "Rice and pasta", n: "Singaporean noodles", p: 12000 },
+        { g: "Rice and pasta", n: "Thai stir-fried beef", p: 17000 },
+        { g: "Soups and swallow", n: "Fisherman soup", p: 25000 },
+        { g: "Soups and swallow", n: "Chicken soup", p: 7000 },
+        { g: "Soups and swallow", n: "Assorted pepper soup", p: 12000 },
+        { g: "Soups and swallow", n: "Goat pepper soup", p: 12500 },
+        { g: "Soups and swallow", n: "Catfish pepper soup", p: 13000 },
+        { g: "Soups and swallow", n: "Carrot soup", p: 7500 },
+        { g: "Soups and swallow", n: "Vegetable soup", p: 12000 },
+        { g: "Soups and swallow", n: "Semo", p: 2500 },
+        { g: "Grills and mains", n: "Catfish barbecue", p: 25000 },
+        { g: "Grills and mains", n: "Chicken kebab", p: 9000 },
+        { g: "Grills and mains", n: "Grilled steak", p: 24000 },
+        { g: "Grills and mains", n: "Spicy goatmeat", p: 10000 },
+        { g: "Grills and mains", n: "Peppered snail", p: 13000 },
+        { g: "Grills and mains", n: "Fish fillet", p: 24000 },
+        { g: "Grills and mains", n: "Beef in hot plate", p: 16000 },
+        { g: "Grills and mains", n: "Seafood in hot plate", p: 25000 },
+        { g: "Grills and mains", n: "Seafood platter", p: 120000 },
+        { g: "Grills and mains", n: "Beef burger", p: 10500 },
+        { g: "Salads", n: "Chicken salad", p: 12000 },
+        { g: "Salads", n: "Vegetable salad", p: 13000 },
+        { g: "Salads", n: "Caesar salad", p: 13000 },
+        { g: "Salads", n: "Prawn salad", p: 12000 },
+        { g: "Salads", n: "Tuna salad", p: 13000 },
+        { g: "Salads", n: "Pasta salad", p: 9500 },
+        { g: "Starters and sides", n: "Fully loaded fries", p: 22000 },
+        { g: "Starters and sides", n: "Chicken strips", p: 8000 },
+        { g: "Starters and sides", n: "Chicken wrap", p: 13000 },
+        { g: "Starters and sides", n: "Samosa", p: 7000 },
+        { g: "Starters and sides", n: "Spring roll", p: 7000 },
+        { g: "Starters and sides", n: "Chicken tacos", p: 9500 },
+        { g: "Starters and sides", n: "Beef tacos", p: 10000 },
+        { g: "Starters and sides", n: "Sautéed potatoes", p: 5000 },
+        { g: "Starters and sides", n: "Plantain", p: 3500 },
+        { g: "Breakfast", n: "American breakfast", p: 21000 },
+        { g: "Breakfast", n: "Nigerian breakfast", p: 10000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "Daiquiri", p: 7000 },
+        { g: "Drinks and cocktails", n: "Carrot smoothie", p: 8500 },
+        { g: "Drinks and cocktails", n: "Virgin colada mocktail", p: 7000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "French martini cocktail", p: 8500 },
+        { g: "Drinks and cocktails", n: "Sun rise mocktail", p: 7000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "Rum and coke cocktail", p: 7500 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "Margarita cocktail", p: 8000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "White lady", p: 9000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "Sex on the beach", p: 9000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "White Russian cocktail", p: 10500 },
+        { g: "Drinks and cocktails", n: "Banana smoothie", p: 9500 },
+        { g: "Drinks and cocktails", n: "Blue lemonade mocktail", p: 8000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "Blue lagoon cocktail", p: 9000 },
+        { g: "Drinks and cocktails", a: "18+ only", n: "Cosmopolitan cocktail", p: 9000 }
+      ] },
+    { id: "organic", name: "Organic Cafe", about: "Burgers, sandwiches, pizza and loaded fries", open: "09:00", close: "19:00", days: ALL,
+      menu: [
+        { n: "Chicken burger and chips", p: 10500 },
+        { n: "Asun loaded fries", p: 15000 },
+        { n: "Chicken pizza, family size", p: 20000 },
+        { n: "Combo sandwich", p: 6500 },
+        { n: "Beef burger and chips", p: 9500 },
+        { n: "Beef sandwich", p: 5000 },
+        { n: "Beef loaded fries", p: 15000 },
+        { n: "Chicken sandwich", p: 5500 },
+        { n: "Chicken and chips, big box", p: 22000 },
+        { n: "Chicken and chips, normal plate", p: 8000 },
+        { n: "Turkey and chips", p: 10000 }
+      ] },
+    { id: "eddys", name: "Eddy's Shawarma", about: "Shawarma, chicken and snacks", open: "10:00", close: "22:00", days: ALL,
+      menu: [
+        { n: "Chicken and chips", p: 8000 },
+        { n: "Parfait", p: 5000 },
+        { n: "Special shawarma", p: 7500 },
+        { n: "Peppered gizzard", p: 3000 },
+        { n: "Jumbo shawarma", p: 13500 },
+        { n: "Smoothie", p: 3500 },
+        { n: "Mini shawarma", p: 5000 },
+        { n: "Peppered chicken", p: 6000 },
+        { n: "Peppered turkey", p: 7000 }
+      ] },
+    { id: "goldie", name: "Goldie Confectionery", about: "Cakes, parfaits, yoghurt and bread", open: "09:00", close: "18:00", days: MON_SAT,
+      menu: [
+        { n: "Greek yoghurt and granola", p: 15000 },
+        { n: "Birthday cakes", p: 22000 },
+        { n: "Parfait, 330ml", p: 6000 },
+        { n: "Creamy yoghurt", p: 3500 },
+        { n: "Fruit bread set", p: 10000 },
+        { n: "Pineapple juice", p: 2000 },
+        { n: "Cake parfait", p: 7000 },
+        { n: "Parfait, 1 litre", p: 16500 },
+        { n: "Parfait, 500ml", p: 9000 },
+        { n: "Tiger nut drink, 50cl", p: 3000 },
+        { n: "Foil cake", p: 2000 },
+        { n: "Meat pie, pack of 5", p: 6500 }
+      ] },
+    { id: "buvi", name: "Buvi Shawarma", about: "Shawarma and wraps", open: "09:00", close: "20:00", days: ALL,
+      menu: [
+        { n: "Beef shawarma, double up", p: 7500 },
+        { n: "The Gourmet Special", p: 9000 },
+        { n: "The Buvi Jumbo", p: 12500 },
+        { n: "Chicken shawarma, double up", p: 8500 },
+        { n: "Chicken shawarma", p: 5500 },
+        { n: "Beef shawarma", p: 5500 }
+      ] },
+    { id: "chinny", name: "Chinny African Restaurant", about: "Local soups, swallow and rice dishes", open: "11:00", close: "17:00", days: MON_SAT,
+      menu: [
+        { n: "Egusi soup and swallow", p: 9000 },
+        { n: "Vegetable okro and swallow", p: 8000 },
+        { n: "Coconut rice, turkey and plantain", p: 15000 },
+        { n: "Beef sauce, rice and beef chunks", p: 12000 },
+        { n: "Onugbu soup and swallow", p: 8000 },
+        { n: "Fried rice, coleslaw and plantain", p: 15000 },
+        { n: "Sweetened yoghurt", p: 3500 },
+        { n: "Oha soup and swallow", p: 10000 },
+        { n: "Therapeutic zobo drink", p: 2500 },
+        { n: "Fruit juice", p: 2500 }
+      ] },
+    { id: "triplec", name: "Triple C", about: "Salads, fish and chicken", open: "10:00", close: "19:00", days: ALL,
+      menu: [
+        { n: "Chicken full salad", p: 23000 },
+        { n: "Chicken fruit salad", p: 12000 },
+        { n: "Fish and chips", p: 13000 },
+        { n: "Catfish barbecue", p: 25000 },
+        { n: "Peppered chicken, big", p: 8000 }
+      ] },
+    { id: "dollarroyal", name: "Dollar Royal Crystal Wine Store", about: "Wines and spirits", age: "18+ only", open: "10:00", close: "20:00", days: ALL,
+      menu: [
+        { n: "Asconi Agor", p: 20000 },
+        { n: "Element", p: 40000 }
+      ] }
+  ];
+
+  var WA = "2349063532738";
+  function waLink(text) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(text); }
+  document.getElementById("wa-main").href = waLink("Hello PickupMeals, I would like to place an order for pickup and delivery.");
+
+  function naira(n) { return "₦" + n.toLocaleString("en-NG"); }
+  function mins(t) { var a = t.split(":"); return +a[0] * 60 + +a[1]; }
+  function pretty(t) {
+    var a = t.split(":"), h = +a[0], ap = h >= 12 ? "pm" : "am";
+    h = h % 12 || 12; return h + (a[1] === "00" ? "" : ":" + a[1]) + ap;
+  }
+  function lagosNow() {
+    var parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    var o = {}; parts.forEach(function (p) { o[p.type] = p.value; });
+    return { day: DAYS[o.weekday], m: (+o.hour % 24) * 60 + +o.minute };
+  }
+  function isOpen(v, now) { return !!v.open && v.days.indexOf(now.day) > -1 && now.m >= mins(v.open) && now.m < mins(v.close); }
+  function daysText(v) { return v.days.length === 7 ? "Every day" : "Monday to Saturday"; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var now = lagosNow();
+  var openOnly = false, only = "all";
+
+  var areasEl = document.getElementById("areas");
+  AREAS.forEach(function (a) {
+    var d = el("div", "area"); d.appendChild(el("b", null, a.name)); d.appendChild(el("span", null, "from " + naira(a.fee))); areasEl.appendChild(d);
+  });
+
+  var statusEl = document.getElementById("status");
+  var withHours = VENDORS.filter(function (v) { return v.open; });
+  var openCount = withHours.filter(function (v) { return isOpen(v, now); }).length;
+  statusEl.appendChild(el("span", "pill " + (openCount ? "open" : "closed"), openCount ? openCount + " of " + withHours.length + " vendors open now" : "All vendors closed now"));
+
+  var filtersEl = document.getElementById("filters");
+  function chip(label, key) {
+    var b = el("button", "chip", label); b.type = "button"; b.dataset.key = key; b.setAttribute("aria-pressed", String(key === "all")); return b;
+  }
+  filtersEl.appendChild(chip("All vendors", "all"));
+  VENDORS.forEach(function (v) { filtersEl.appendChild(chip(v.name, v.id)); });
+  var tog = el("button", "chip toggle", "Open now only"); tog.type = "button"; tog.setAttribute("aria-pressed", "false"); tog.style.marginLeft = "auto";
+  filtersEl.appendChild(tog);
+
+  var vendorsEl = document.getElementById("vendors");
+  function render() {
+    vendorsEl.textContent = "";
+    var shown = VENDORS.filter(function (v) { return (only === "all" || only === v.id) && (!openOnly || isOpen(v, now)); });
+    if (!shown.length) { vendorsEl.appendChild(el("p", "empty", "No vendors match. Try turning off Open now only.")); return; }
+    shown.forEach(function (v) {
+      var o = isOpen(v, now);
+      var card = el("article", "vendor"); card.id = v.id;
+      var head = el("div", "v-head"), top = el("div", "v-top");
+      var title = el("div", "v-title"); title.appendChild(el("h3", null, v.name));
+      if (v.age) title.appendChild(el("span", "pill age", v.age));
+      top.appendChild(title);
+      if (v.open) top.appendChild(el("span", "pill " + (o ? "open" : "closed"), o ? "Open until " + pretty(v.close) : "Closed, opens " + pretty(v.open)));
+      else top.appendChild(el("span", "pill tbc", "Hours to be confirmed"));
+      head.appendChild(top);
+      head.appendChild(el("p", "v-meta", v.open ? v.about + " · " + daysText(v) + ", " + pretty(v.open) + " to " + pretty(v.close) : v.about));
+      head.appendChild(el("p", "v-meta", "Pickup and delivery"));
+      card.appendChild(head);
+      var ul = el("ul", "menu"), lastG = null;
+      v.menu.forEach(function (m) {
+        if (m.g && m.g !== lastG) { lastG = m.g; ul.appendChild(el("li", "grp", m.g)); }
+        var li = el("li"), left = el("div", "item");
+        left.appendChild(el("b", null, m.n)); if (m.a) left.appendChild(el("span", "age-tag", m.a)); if (m.d) left.appendChild(el("small", null, m.d));
+        li.appendChild(left); li.appendChild(el("span", "price", naira(m.p))); ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      var ord = el("a", "wa-card", "Order from " + v.name + " on WhatsApp");
+      ord.href = waLink("Hello PickupMeals, I would like to order from " + v.name + " for pickup and delivery."); ord.target = "_blank"; ord.rel = "noopener";
+      card.appendChild(ord); vendorsEl.appendChild(card);
+    });
+  }
+
+  filtersEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b === tog) { openOnly = !openOnly; tog.setAttribute("aria-pressed", String(openOnly)); }
+    else {
+      only = b.dataset.key;
+      filtersEl.querySelectorAll("button[data-key]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    }
+    render();
+  });
+  render();
+})();
+</script>
+
+</body></html>
