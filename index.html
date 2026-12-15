@@ -9,8 +9,8 @@
 <meta name="description" content="Order from your favourite restaurants on WhatsApp. We pick up your food and deliver it to your doorstep anywhere in Onitsha. PickupMeals serves 3-3, Akpaka, Omagba, Fegge, Awada and the rest of the city.">
 <link rel="canonical" href="https://pickupmeals.com.ng/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#F6B81A">
-  <link rel="icon" href="/favicon.png" type="image/png">
+<meta name="theme-color" content="#FDDF59">
+<link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta property="og:image" content="https://pickupmeals.com.ng/og-image.png">
 <meta name="geo.region" content="NG-AN">
@@ -33,6 +33,7 @@
   "identifier": "RC 9706894",
   "description": "WhatsApp-based food pickup and delivery service in Onitsha, Anambra State, Nigeria.",
   "url": "https://pickupmeals.com.ng/",
+  "hasMenu": "https://pickupmeals.com.ng/menu/",
   "telephone": "+2349063532738",
   "address": {
     "@type": "PostalAddress",
@@ -93,19 +94,21 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 
 <style>
   :root {
-    --yellow: #F6B81A;
-    --brand: #DC1F18;
-    --deep: #8A120C;
-    --ink: #2A1612;
-    --mist: #FBF3E4;
+    /* Brand colors matched to the menu page and logo */
+    --yellow: #FDDF59;
+    --brand: #FD302F;
+    --deep: #2a1a14;
+    --ink: #2a1a14;
+    --muted: #5a4a40;
+    --line: #EBD04A;
     --white: #FFFFFF;
-    --chat: #FFE9A8;
-    --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
-    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --chat: #FDDF59;
+    --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -117,55 +120,93 @@
     color: var(--ink);
     background: var(--white);
   }
-  h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; letter-spacing: -0.02em; }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
   p { margin: 0; }
   a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
 
-  /* Buttons */
+  /* Buttons matched to menu .wa button */
   .btn {
     display: inline-block;
-    padding: 0.95em 1.6em;
-    border-radius: 999px;
+    padding: 0.85em 1.4em;
+    border-radius: 10px;
     background: var(--brand);
     color: var(--white);
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
     font-size: 1rem;
     border: 2px solid var(--brand);
   }
-  .btn:hover { background: var(--deep); border-color: var(--deep); }
-  .btn.on-dark { background: var(--yellow); border-color: var(--yellow); color: var(--deep); }
-  .btn.on-dark:hover { background: var(--white); border-color: var(--white); color: var(--deep); }
+  .btn:hover { filter: brightness(0.95); }
+  .btn.secondary {
+    background: var(--white);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .btn.secondary:hover {
+    border-color: var(--brand);
+    filter: none;
+  }
+  .btn.on-dark { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+  .btn.on-dark:hover { background: var(--white); border-color: var(--white); color: var(--ink); filter: none; }
 
   /* Header + hero */
-  .top { background: var(--yellow); color: var(--deep); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; }
-  .brand { font-family: var(--display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; text-decoration: none; }
-  header .btn { padding: 0.6em 1.2em; font-size: 0.95rem; }
+  .top { background: var(--yellow); color: var(--ink); }
+  header .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-block: 18px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand img {
+    width: 52px;
+    height: auto;
+    border-radius: 10px;
+    flex: none;
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  header .btn { padding: 0.55em 1em; font-size: 0.95rem; }
 
   .hero { padding-block: 40px 72px; display: grid; gap: 48px; align-items: center; }
   .hero h1 { font-size: clamp(2.6rem, 8vw, 5.4rem); font-weight: 800; max-width: 12ch; }
-  .hero p.lead { font-size: 1.2rem; margin-top: 22px; max-width: 34ch; }
+  .hero p.lead { font-size: 1.2rem; margin-top: 22px; max-width: 34ch; color: var(--muted); }
   .hero .actions { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-  .hero .note { font-weight: 500; font-size: 0.95rem; }
+  .hero .note { font-weight: 500; font-size: 0.95rem; color: var(--muted); }
 
-  /* The chat: the one memorable element */
+  /* The chat card */
   .chat {
     background: var(--brand);
-    border-radius: 28px;
+    border-radius: 14px;
     padding: 22px 18px;
     display: grid;
     gap: 12px;
     max-width: 440px;
     width: 100%;
     margin-inline: auto;
-    box-shadow: 10px 10px 0 var(--deep);
+    box-shadow: 8px 8px 0 var(--ink);
   }
-  .chat .bar { color: var(--white); font-weight: 600; font-size: 0.95rem; padding: 0 4px 8px; border-bottom: 1px solid rgba(255,255,255,0.18); }
-  .bubble { padding: 10px 14px; border-radius: 16px; max-width: 86%; font-size: 1rem; line-height: 1.4; color: var(--ink); }
-  .bubble.me { background: var(--chat); justify-self: end; border-bottom-right-radius: 4px; }
+  .chat .bar { color: var(--white); font-weight: 700; font-size: 0.95rem; padding: 0 4px 8px; border-bottom: 1px solid rgba(255,255,255,0.25); }
+  .bubble { padding: 10px 14px; border-radius: 12px; max-width: 86%; font-size: 1rem; line-height: 1.4; color: var(--ink); }
+  .bubble.me { background: var(--yellow); justify-self: end; border-bottom-right-radius: 4px; }
   .bubble.us { background: var(--white); justify-self: start; border-bottom-left-radius: 4px; }
   @media (prefers-reduced-motion: no-preference) {
     .bubble { opacity: 0; transform: translateY(10px); animation: pop 0.45s ease forwards; }
@@ -184,46 +225,48 @@
   section { padding-block: 84px; }
   section h2 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; max-width: 16ch; }
 
-  /* How it works: a real sequence, so numbered */
+  /* How it works */
   .steps { margin-top: 44px; display: grid; gap: 28px; padding: 0; list-style: none; counter-reset: s; }
-  .steps li { counter-increment: s; padding-top: 18px; border-top: 3px solid var(--brand); }
-  .steps li::before { content: counter(s); font-family: var(--display); font-weight: 800; font-size: 2.6rem; color: var(--deep); display: block; line-height: 1; margin-bottom: 10px; }
+  .steps li { counter-increment: s; padding-top: 18px; border-top: 4px solid var(--brand); }
+  .steps li::before { content: counter(s); font-family: var(--display); font-weight: 800; font-size: 2.6rem; color: var(--brand); display: block; line-height: 1; margin-bottom: 10px; }
   .steps h3 { font-size: 1.5rem; margin-bottom: 8px; }
-  .steps p { max-width: 34ch; }
+  .steps p { max-width: 34ch; color: var(--muted); }
   @media (min-width: 760px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 36px; } }
 
   /* Areas */
   .areas { background: var(--brand); color: var(--white); }
-  .areas .intro { margin-top: 18px; max-width: 46ch; color: rgba(255,255,255,0.85); }
+  .areas .intro { margin-top: 18px; max-width: 46ch; color: rgba(255,255,255,0.9); }
   .area-list { margin: 40px 0 0; padding: 0; list-style: none; display: grid; gap: 0; }
-  .area-list li { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 3.6rem); padding-block: 12px; border-bottom: 1px solid rgba(255,255,255,0.2); letter-spacing: -0.02em; }
-  .area-list li.more { color: var(--chat); }
+  .area-list li { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 6vw, 3.6rem); padding-block: 12px; border-bottom: 1px solid rgba(255,255,255,0.25); letter-spacing: -0.01em; }
+  .area-list li.more { color: var(--yellow); }
   @media (min-width: 760px) { .area-list { grid-template-columns: 1fr 1fr; column-gap: 48px; } }
 
   /* Kitchens */
-  .kitchens { background: var(--mist); }
-  .kitchen-list { margin: 36px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
-  .kitchen-list li { background: var(--white); border: 2px solid var(--brand); border-radius: 999px; padding: 0.55em 1.2em; font-weight: 600; }
-  .kitchens .join { margin-top: 32px; max-width: 52ch; }
-  .kitchens .join a { font-weight: 600; color: var(--deep); }
+  .kitchens { background: var(--yellow); color: var(--ink); }
+  .kitchen-list { margin: 36px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .kitchen-list li { background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: 0.55em 1.2em; font-weight: 700; }
+  .kitchens .join { margin-top: 28px; max-width: 52ch; color: var(--muted); }
+  .kitchens .join a { font-weight: 700; color: var(--ink); }
+  .kitchens .menu-cta { margin-top: 22px; }
 
   /* FAQ */
   .faq-list { margin-top: 36px; max-width: 760px; }
   details { border-top: 2px solid var(--brand); padding-block: 18px; }
   details:last-child { border-bottom: 2px solid var(--brand); }
-  summary { cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.01em; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  summary { cursor: pointer; font-family: var(--display); font-weight: 800; font-size: 1.3rem; letter-spacing: -0.01em; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; color: var(--deep); font-size: 1.6rem; line-height: 1; }
+  summary::after { content: "+"; color: var(--brand); font-size: 1.6rem; line-height: 1; }
   details[open] summary::after { content: "\2212"; }
-  details p { margin-top: 12px; max-width: 60ch; }
+  details p { margin-top: 12px; max-width: 60ch; color: var(--muted); }
 
   /* Final call + footer */
-  .cta { background: var(--yellow); color: var(--deep); }
+  .cta { background: var(--yellow); color: var(--ink); }
   .cta h2 { max-width: 14ch; }
-  .cta p { margin-top: 18px; max-width: 40ch; font-size: 1.15rem; }
-  .cta .btn { margin-top: 28px; }
-  footer { background: var(--brand); color: rgba(255,255,255,0.85); padding-block: 36px; font-size: 0.95rem; }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
+  .cta p { margin-top: 18px; max-width: 40ch; font-size: 1.15rem; color: var(--muted); }
+  .cta .actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+  footer { background: var(--brand); color: rgba(255,255,255,0.92); padding-block: 36px; font-size: 0.95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; }
+  footer a { color: var(--white); font-weight: 700; text-decoration: underline; }
 </style>
 </head>
 
@@ -231,8 +274,14 @@
 <div class="top">
   <header>
     <div class="wrap">
-      <a class="brand" href="/" aria-label="PickupMeals home">PickupMeals</a>
-      <a class="btn" href="https://wa.me/2349063532738?text=Hello%20PickupMeals%2C%20I%27d%20like%20to%20place%20an%20order.">Order on WhatsApp</a>
+      <a class="brand" href="/" aria-label="PickupMeals home">
+        <img src="/menu/logo.webp" alt="PickupMeals logo" width="52" height="43">
+        <span>PickupMeals</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn secondary" href="/menu/">View Menu</a>
+        <a class="btn" href="https://wa.me/2349063532738?text=Hello%20PickupMeals%2C%20I%27d%20like%20to%20place%20an%20order.">Order on WhatsApp</a>
+      </div>
     </div>
   </header>
 
@@ -243,6 +292,7 @@
       <p class="lead">Order from your favourite restaurants on WhatsApp. We pick up your food and bring it to your doorstep, anywhere in the city.</p>
       <div class="actions">
         <a class="btn" href="https://wa.me/2349063532738?text=Hello%20PickupMeals%2C%20I%27d%20like%20to%20place%20an%20order.">Order on WhatsApp</a>
+        <a class="btn secondary" href="/menu/">Browse Menu</a>
         <span class="note">No app to download.</span>
       </div>
     </div>
@@ -302,6 +352,9 @@
       <li>Buvi</li>
       <li>Organic Cafe</li>
     </ul>
+    <div class="menu-cta">
+      <a class="btn" href="/menu/">See full menus &amp; prices</a>
+    </div>
     <p class="join">Run a restaurant in Onitsha? <a href="https://wa.me/2349063532738?text=Hello%20PickupMeals%2C%20I%27d%20like%20to%20list%20my%20restaurant.">Message us to get listed</a> and reach more hungry customers.</p>
   </div>
 </section>
@@ -333,15 +386,18 @@
 <section class="cta">
   <div class="wrap">
     <h2>Ready to eat?</h2>
-    <p>Send us a message and your meal is on its way.</p>
-    <a class="btn" href="https://wa.me/2349063532738?text=Hello%20PickupMeals%2C%20I%27d%20like%20to%20place%20an%20order.">Order on WhatsApp</a>
+    <p>Browse today's menus or send us a message and your meal is on its way.</p>
+    <div class="actions">
+      <a class="btn" href="https://wa.me/2349063532738?text=Hello%20PickupMeals%2C%20I%27d%20like%20to%20place%20an%20order.">Order on WhatsApp</a>
+      <a class="btn secondary" href="/menu/">View Menu</a>
+    </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
     <span>&copy; 2026 PickupMeals Limited &middot; RC 9706894</span>
-    <span>Food pickup and delivery in Onitsha, Anambra State, Nigeria</span>
+    <span><a href="/menu/">Menu</a> &middot; Food pickup and delivery in Onitsha, Anambra State, Nigeria</span>
   </div>
 </footer>
 </body>
